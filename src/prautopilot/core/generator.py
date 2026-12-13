@@ -80,7 +80,7 @@ Generate a PR description with these exact sections:
 Be concise, technical, and specific to the actual diff. No generic filler."""
 
         message = client.chat.completions.create(
-            model="meta-llama/llama-3.1-8b-instruct:free",
+            model="openrouter/free",
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
