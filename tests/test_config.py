@@ -1,6 +1,6 @@
 """Tests for AutopilotConfig."""
 
-from prautopilot.core.config import AutopilotConfig, COMPLIANCE_CONTEXT
+from prautopilot.core.config import COMPLIANCE_CONTEXT, AutopilotConfig
 
 
 def test_config_defaults() -> None:

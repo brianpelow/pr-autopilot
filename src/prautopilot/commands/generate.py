@@ -59,15 +59,19 @@ def generate(
 
     description = generate_pr_description(diff, config)
 
-    console.print(Panel(
-        Syntax(description, "markdown", theme="monokai", word_wrap=True),
-        title=f"PR description — {diff.branch}",
-        border_style="blue",
-    ))
+    console.print(
+        Panel(
+            Syntax(description, "markdown", theme="monokai", word_wrap=True),
+            title=f"PR description — {diff.branch}",
+            border_style="blue",
+        )
+    )
 
     if push and not dry_run:
         success = push_pr_description(description)
         if success:
             console.print("[green]✓ PR description updated on GitHub[/green]")
         else:
-            console.print("[yellow]Could not push to GitHub — is there an open PR for this branch?[/yellow]")
+            console.print(
+                "[yellow]Could not push to GitHub — is there an open PR for this branch?[/yellow]"
+            )

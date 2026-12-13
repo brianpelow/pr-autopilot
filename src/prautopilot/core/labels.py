@@ -7,7 +7,10 @@ from prautopilot.core.diff import DiffSummary
 LABEL_RULES: list[tuple[str, list[str]]] = [
     ("breaking-change", ["BREAKING", "breaking change", "incompatible"]),
     ("security", ["auth", "crypt", "secret", "token", "permission", "vulnerability", "CVE"]),
-    ("infrastructure", ["dockerfile", "docker-compose", "terraform", ".yml", ".yaml", "kubernetes", "helm"]),
+    (
+        "infrastructure",
+        ["dockerfile", "docker-compose", "terraform", ".yml", ".yaml", "kubernetes", "helm"],
+    ),
     ("dependencies", ["requirements", "pyproject", "package.json", "uv.lock", "poetry.lock"]),
     ("documentation", [".md", ".rst", "docs/", "README"]),
     ("testing", ["test_", "_test", "spec.", ".test.", "conftest"]),

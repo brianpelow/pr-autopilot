@@ -15,7 +15,9 @@ def suggest_reviewers(diff: DiffSummary, repo_path: Path = Path("."), top_n: int
     for file_path in diff.files_changed[:20]:
         result = subprocess.run(
             ["git", "log", "--follow", "--format=%ae", "-n", "5", "--", file_path],
-            cwd=repo_path, capture_output=True, text=True,
+            cwd=repo_path,
+            capture_output=True,
+            text=True,
         )
         for email in result.stdout.strip().splitlines():
             email = email.strip()
@@ -24,7 +26,9 @@ def suggest_reviewers(diff: DiffSummary, repo_path: Path = Path("."), top_n: int
 
     current = subprocess.run(
         ["git", "config", "user.email"],
-        cwd=repo_path, capture_output=True, text=True,
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
 
     sorted_reviewers = sorted(reviewer_scores.items(), key=lambda x: x[1], reverse=True)
