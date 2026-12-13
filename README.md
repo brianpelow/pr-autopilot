@@ -20,7 +20,7 @@ so every PR is documented before it is opened.
 ## Quick start
 
 ```bash
-pip install pr-autopilot
+pip install git+https://github.com/brianpelow/pr-autopilot
 
 # Generate a PR description from your current branch diff
 pr-autopilot generate
