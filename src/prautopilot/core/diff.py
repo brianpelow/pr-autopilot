@@ -34,14 +34,19 @@ class DiffSummary:
         if len(lines) <= max_lines:
             return self.raw
         kept = lines[:max_lines]
-        kept.append(f"\n... diff truncated at {max_lines} lines ({len(lines) - max_lines} more) ...")
+        kept.append(
+            f"\n... diff truncated at {max_lines} lines ({len(lines) - max_lines} more) ..."
+        )
         return "\n".join(kept)
 
 
 def get_current_branch(repo_path: Path = Path(".")) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-        cwd=repo_path, capture_output=True, text=True, check=True,
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return result.stdout.strip()
 
@@ -52,13 +57,17 @@ def get_diff(base_branch: str = "main", repo_path: Path = Path(".")) -> DiffSumm
 
     diff_result = subprocess.run(
         ["git", "diff", f"{base_branch}...HEAD"],
-        cwd=repo_path, capture_output=True, text=True,
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
     )
     raw_diff = diff_result.stdout
 
     stat_result = subprocess.run(
         ["git", "diff", "--stat", f"{base_branch}...HEAD"],
-        cwd=repo_path, capture_output=True, text=True,
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
     )
     stat_output = stat_result.stdout
 

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
-from prautopilot.core.diff import DiffSummary
-from prautopilot.core.config import AutopilotConfig, COMPLIANCE_CONTEXT
 
+from prautopilot.core.config import COMPLIANCE_CONTEXT, AutopilotConfig
+from prautopilot.core.diff import DiffSummary
 
 PR_TEMPLATE = """## Summary
 
@@ -41,6 +41,7 @@ def generate_pr_description(diff: DiffSummary, config: AutopilotConfig) -> str:
 
     try:
         from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
         compliance_ctx = COMPLIANCE_CONTEXT.get(config.industry, COMPLIANCE_CONTEXT["regulated"])
@@ -86,7 +87,7 @@ Be concise, technical, and specific to the actual diff. No generic filler."""
         )
         return message.choices[0].message.content
 
-    except Exception as e:
+    except Exception:
         return _fallback_description(diff, config)
 
 
@@ -96,7 +97,10 @@ def _fallback_description(diff: DiffSummary, config: AutopilotConfig) -> str:
     compliance = COMPLIANCE_CONTEXT.get(config.industry, "")
     return PR_TEMPLATE.format(
         summary=f"Changes on branch `{diff.branch}`. {diff.stat_line}.",
-        change_type="- [ ] Bug fix\n- [ ] New feature\n- [ ] Refactor\n- [ ] Documentation\n- [ ] Infrastructure",
+        change_type=(
+            "- [ ] Bug fix\n- [ ] New feature\n- [ ] Refactor\n- [ ] Documentation\n- [ "
+            "] Infrastructure"
+        ),
         key_changes=files if files else "- See diff for details",
         risk="- Review carefully before merging",
         testing="- [ ] Tests added\n- [ ] Manually verified",

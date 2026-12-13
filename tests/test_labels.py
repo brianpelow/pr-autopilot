@@ -1,7 +1,7 @@
 """Tests for label suggestion logic."""
 
-from prautopilot.core.labels import suggest_labels
 from prautopilot.core.diff import DiffSummary
+from prautopilot.core.labels import suggest_labels
 
 
 def make_diff(files: list[str], content: str = "") -> DiffSummary:

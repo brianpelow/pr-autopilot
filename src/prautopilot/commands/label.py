@@ -6,8 +6,8 @@ import typer
 from rich.console import Console
 
 from prautopilot.core.diff import get_diff
-from prautopilot.core.labels import suggest_labels
 from prautopilot.core.github import push_pr_labels
+from prautopilot.core.labels import suggest_labels
 
 label_app = typer.Typer(help="Suggest and apply PR labels.")
 console = Console()
@@ -30,11 +30,16 @@ def label(
         raise typer.Exit(1)
 
     labels = suggest_labels(diff)
-    console.print(f"\n[bold]Suggested labels:[/bold] {', '.join(f'[cyan]{l}[/cyan]' for l in labels)}\n")
+    console.print(
+        "\n[bold]Suggested labels:[/bold] "
+        f"{', '.join(f'[cyan]{label}[/cyan]' for label in labels)}\n"
+    )
 
     if push:
         success = push_pr_labels(labels)
         if success:
             console.print("[green]✓ Labels applied to PR[/green]")
         else:
-            console.print("[yellow]Could not apply labels — is there an open PR for this branch?[/yellow]")
+            console.print(
+                "[yellow]Could not apply labels — is there an open PR for this branch?[/yellow]"
+            )

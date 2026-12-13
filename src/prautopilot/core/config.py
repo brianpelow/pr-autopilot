@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 from pydantic import BaseModel, Field
 
 
@@ -16,7 +17,7 @@ class AutopilotConfig(BaseModel):
     dry_run: bool = Field(False, description="Print output without making changes")
 
     @classmethod
-    def from_env(cls) -> "AutopilotConfig":
+    def from_env(cls) -> AutopilotConfig:
         return cls(
             industry=os.environ.get("PR_AUTOPILOT_INDUSTRY", "fintech"),
             base_branch=os.environ.get("PR_AUTOPILOT_BASE_BRANCH", "main"),

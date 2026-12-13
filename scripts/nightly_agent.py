@@ -15,6 +15,7 @@ REPO_ROOT = Path(__file__).parent.parent
 def update_label_stats() -> None:
     """Write a summary of all label rules to docs."""
     from prautopilot.core.labels import LABEL_RULES
+
     stats = {
         "generated_at": datetime.utcnow().isoformat(),
         "date": date.today().isoformat(),
@@ -34,7 +35,9 @@ def refresh_changelog() -> None:
     today = date.today().isoformat()
     content = changelog.read_text()
     if today not in content:
-        content = content.replace("## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1)
+        content = content.replace(
+            "## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1
+        )
         changelog.write_text(content)
     print("[agent] Refreshed CHANGELOG timestamp")
 

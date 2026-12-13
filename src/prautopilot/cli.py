@@ -8,8 +8,8 @@ from rich.console import Console
 from prautopilot import __version__
 from prautopilot.commands.generate import generate_app
 from prautopilot.commands.hook import hook_app
-from prautopilot.commands.review import review_app
 from prautopilot.commands.label import label_app
+from prautopilot.commands.review import review_app
 
 app = typer.Typer(
     name="pr-autopilot",
