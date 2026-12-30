@@ -10,7 +10,7 @@
 
 `pr-autopilot` eliminates the friction of writing pull request descriptions.
 It reads your git diff, understands the change, and generates a structured PR
-description using Claude. Built for engineering teams in regulated financial
+description. Built for engineering teams in regulated financial
 services, fintech, and manufacturing where clear change documentation is a
 compliance requirement, not just good practice.
 
@@ -34,7 +34,7 @@ pr-autopilot review
 # Auto-label the PR by change type
 pr-autopilot label
 
-# Install as a git hook (runs automatically on every push)
+# Install as a pre-push hook (prints a draft before every push)
 pr-autopilot hook install
 ```
 
@@ -45,8 +45,10 @@ pr-autopilot hook install
 | `pr-autopilot generate` | Generate PR description from current diff |
 | `pr-autopilot review` | Suggest reviewers based on changed files |
 | `pr-autopilot label` | Suggest labels based on change type |
-| `pr-autopilot hook install` | Install as git prepare-commit-msg hook |
+| `pr-autopilot hook install` | Install as a git pre-push hook that prints a draft description |
 | `pr-autopilot hook uninstall` | Remove the git hook |
+
+With an API key set, `generate` sends up to 500 lines of the diff to OpenRouter. Do not use it on code you may not share.
 
 ## Generated PR format
 
@@ -74,9 +76,8 @@ Brief description of what changed and why.
 
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `ANTHROPIC_API_KEY` | Claude API key for generation | Yes |
-| `GITHUB_TOKEN` | GitHub token for pushing descriptions | No |
-| `PR_AUTOPILOT_INDUSTRY` | Industry context (fintech/manufacturing) | No |
+| `OPENROUTER_API_KEY` | Lets a model write the description. Without it you get a template | No |
+| `GH_TOKEN` | Used by the `gh` CLI for `--push` | No |
 
 ## Industry context
 

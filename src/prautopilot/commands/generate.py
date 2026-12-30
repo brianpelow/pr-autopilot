@@ -8,7 +8,7 @@ from rich.panel import Panel
 from rich.syntax import Syntax
 
 from prautopilot.core.config import AutopilotConfig
-from prautopilot.core.diff import get_diff
+from prautopilot.core.diff import DiffError, get_diff
 from prautopilot.core.generator import generate_pr_description
 from prautopilot.core.github import push_pr_description
 
@@ -48,7 +48,11 @@ def generate(
 
     console.print(f"[dim]Diffing [cyan]{base}[/cyan]...HEAD[/dim]")
 
-    diff = get_diff(base_branch=base)
+    try:
+        diff = get_diff(base_branch=base)
+    except DiffError as exc:
+        console.print(f"[red]Could not diff against {base}:[/red] {exc}")
+        raise typer.Exit(2) from exc
 
     if diff.is_empty:
         console.print("[yellow]No changes detected against base branch.[/yellow]")

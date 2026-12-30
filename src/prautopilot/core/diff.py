@@ -51,54 +51,39 @@ def get_current_branch(repo_path: Path = Path(".")) -> str:
     return result.stdout.strip()
 
 
+class DiffError(RuntimeError):
+    """git could not produce a diff, for example because the base branch does not exist."""
+
+
+def _git_diff(repo_path: Path, *args: str) -> str:
+    result = subprocess.run(
+        ["git", "diff", *args], cwd=repo_path, capture_output=True, text=True, check=False
+    )
+    if result.returncode != 0:
+        raise DiffError(result.stderr.strip() or "git diff failed")
+    return result.stdout
+
+
 def get_diff(base_branch: str = "main", repo_path: Path = Path(".")) -> DiffSummary:
-    """Extract the diff between current branch and base branch."""
-    branch = get_current_branch(repo_path)
+    """Get the diff between the current branch and the base branch."""
+    commits = f"{base_branch}...HEAD"
+    raw_diff = _git_diff(repo_path, commits, "--")
 
-    diff_result = subprocess.run(
-        ["git", "diff", f"{base_branch}...HEAD"],
-        cwd=repo_path,
-        capture_output=True,
-        text=True,
-    )
-    raw_diff = diff_result.stdout
-
-    stat_result = subprocess.run(
-        ["git", "diff", "--stat", f"{base_branch}...HEAD"],
-        cwd=repo_path,
-        capture_output=True,
-        text=True,
-    )
-    stat_output = stat_result.stdout
-
+    # --numstat gives full paths. --stat shortens long ones to ".../name".
     files_changed: list[str] = []
-    insertions = 0
-    deletions = 0
-
-    for line in stat_output.splitlines():
-        if "|" in line:
-            parts = line.split("|")
-            if len(parts) >= 1:
-                files_changed.append(parts[0].strip())
-        if "insertion" in line or "deletion" in line:
-            tokens = line.split()
-            for i, token in enumerate(tokens):
-                if "insertion" in token and i > 0:
-                    try:
-                        insertions = int(tokens[i - 1])
-                    except ValueError:
-                        pass
-                if "deletion" in token and i > 0:
-                    try:
-                        deletions = int(tokens[i - 1])
-                    except ValueError:
-                        pass
+    insertions = deletions = 0
+    fields = _git_diff(repo_path, "--numstat", "--no-renames", "-z", commits, "--").split("\0")
+    for line in filter(None, fields):
+        added, removed, path = line.split("\t", 2)
+        files_changed.append(path)
+        insertions += int(added) if added != "-" else 0
+        deletions += int(removed) if removed != "-" else 0
 
     return DiffSummary(
         raw=raw_diff,
         files_changed=files_changed,
         insertions=insertions,
         deletions=deletions,
-        branch=branch,
+        branch=get_current_branch(repo_path),
         base_branch=base_branch,
     )

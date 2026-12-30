@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -17,7 +17,7 @@ def update_label_stats() -> None:
     from prautopilot.core.labels import LABEL_RULES
 
     stats = {
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "date": date.today().isoformat(),
         "label_count": len(LABEL_RULES),
         "labels": [{"label": label, "keyword_count": len(kws)} for label, kws in LABEL_RULES],
