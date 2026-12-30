@@ -35,7 +35,7 @@ PR_TEMPLATE = """## Summary
 
 def generate_pr_description(diff: DiffSummary, config: AutopilotConfig) -> str:
     """Generate a PR description using the Anthropic API."""
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         return _fallback_description(diff, config)
 
@@ -85,7 +85,7 @@ Be concise, technical, and specific to the actual diff. No generic filler."""
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
-        return message.choices[0].message.content
+        return message.choices[0].message.content or _fallback_description(diff, config)
 
     except Exception:
         return _fallback_description(diff, config)

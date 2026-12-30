@@ -5,7 +5,7 @@ from __future__ import annotations
 import typer
 from rich.console import Console
 
-from prautopilot.core.diff import get_diff
+from prautopilot.core.diff import DiffError, get_diff
 from prautopilot.core.github import push_pr_labels
 from prautopilot.core.labels import suggest_labels
 
@@ -23,7 +23,11 @@ def label(
     if ctx.invoked_subcommand is not None:
         return
 
-    diff = get_diff(base_branch=base)
+    try:
+        diff = get_diff(base_branch=base)
+    except DiffError as exc:
+        console.print(f"[red]Could not diff against {base}:[/red] {exc}")
+        raise typer.Exit(2) from exc
 
     if diff.is_empty:
         console.print("[yellow]No changes detected.[/yellow]")
